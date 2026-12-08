@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOPDesign-PC — Gerador de lupa “ALTO EM” em SVG</title>
+<style>
+  :root { --preto:#111; --cinza:#666; --borda:#ddd; --fundo:#f6f6f4; --amarelo:#ffd400; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--fundo); color:var(--preto); }
+  header { background:#111; color:#fff; padding:18px 20px; }
+  header h1 { margin:0; font-size:22px; }
+  header h1 span { color:var(--amarelo); }
+  header p { margin:6px 0 0; color:#bbb; font-size:13px; }
+  main { max-width:980px; margin:0 auto; padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:760px){ main{grid-template-columns:1fr;} }
+  .card { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:18px; }
+  .card h2 { margin:0 0 12px; font-size:16px; }
+  label.rotulo { display:block; font-size:13px; color:var(--cinza); margin:12px 0 4px; }
+  input[type=number] { width:100%; padding:10px 12px; font-size:18px; border:1px solid #bbb; border-radius:8px; }
+  .linha { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .area { margin-top:12px; font-size:15px; }
+  .area b { font-size:18px; }
+  .nutrientes { display:grid; gap:10px; }
+  .nutriente { display:flex; gap:10px; align-items:center; border:2px solid var(--borda); border-radius:10px; padding:12px; cursor:pointer; font-weight:bold; font-size:15px; background:#fff; }
+  .nutriente input { width:20px; height:20px; accent-color:#111; }
+  .nutriente.on { border-color:#111; background:#111; color:#fff; }
+  .nutriente small { display:block; font-weight:normal; font-size:12px; opacity:.75; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; }
+  .pill { border:1.5px solid #bbb; background:#fff; border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .pill.on { background:#111; color:#fff; border-color:#111; }
+  .prev { background:#fff; border:1px solid var(--borda); border-radius:10px; min-height:180px; display:flex; align-items:center; justify-content:center; padding:16px; overflow:auto; }
+  .prev svg { max-width:100%; height:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:6px 0; border-bottom:1px solid #eee; }
+  td:last-child { text-align:right; font-weight:bold; }
+  .aviso { background:#fff8d6; border:1px solid #e8c800; border-radius:8px; padding:10px 12px; font-size:13px; margin-top:12px; }
+  .aviso.oculto { display:none; }
+  .botoes { display:grid; gap:10px; margin-top:14px; }
+  button.grande { padding:13px; font-size:16px; font-weight:bold; border-radius:10px; border:none; cursor:pointer; background:#111; color:#fff; }
+  button.grande:disabled { opacity:.4; cursor:not-allowed; }
+  button.secundario { padding:11px; font-size:14px; border-radius:10px; border:1.5px solid #111; background:#fff; cursor:pointer; }
+  button.secundario:disabled { opacity:.4; cursor:not-allowed; }
+  .tabela-limites { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  .tabela-limites th, .tabela-limites td { border:1px solid #ddd; padding:7px 8px; text-align:left; }
+  .tabela-limites th { background:#111; color:#fff; }
+  footer { max-width:980px; margin:0 auto; padding:0 20px 30px; font-size:12.5px; color:var(--cinza); line-height:1.6; }
+  code { background:#eee; padding:1px 5px; border-radius:4px; }
+  .largura-total { grid-column:1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FOPDesign-PC <span>🔍</span></h1>
+  <p>Gerador da lupa “ALTO EM” em SVG — RDC 429/2020 e IN 75/2020 · pronto para importar no CorelDRAW</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · Painel principal</h2>
+    <p style="margin:0;font-size:13px;color:#666">Dimensões da área impressa do painel principal (a face frontal da embalagem), em centímetros.</p>
+    <div class="linha">
+      <div><label class="rotulo" for="largura">Largura (cm)</label><input type="number" id="largura" min="0.1" step="0.1" value="20"></div>
+      <div><label class="rotulo" for="altura">Altura (cm)</label><input type="number" id="altura" min="0.1" step="0.1" value="15"></div>
+    </div>
+    <p class="area">Área do painel principal: <b id="areaPainel">—</b></p>
+    <p style="font-size:13px;color:#666;margin:0">Faixa: <b id="faixa" style="color:#111">—</b></p>
+
+    <h2 style="margin-top:22px">2 · Alto teor — escolha os nutrientes</h2>
+    <div class="nutrientes">
+      <label class="nutriente" data-id="acucar"><input type="checkbox" id="ck-acucar" checked><span>AÇÚCAR ADICIONADO<small>≥ 15 g / 100 g (sólido) · ≥ 7,5 g / 100 ml (líquido)</small></span></label>
+      <label class="nutriente" data-id="gordura"><input type="checkbox" id="ck-gordura" checked><span>GORDURA SATURADA<small>≥ 6 g / 100 g (sólido) · ≥ 3 g / 100 ml (líquido)</small></span></label>
+      <label class="nutriente" data-id="sodio"><input type="checkbox" id="ck-sodio" checked><span>SÓDIO<small>≥ 600 mg / 100 g (sólido) · ≥ 300 mg / 100 ml (líquido)</small></span></label>
+    </div>
+
+    <h2 style="margin-top:22px">3 · Modelo (layout)</h2>
+    <div class="pills" id="layouts">
+      <button type="button" class="pill on" data-layout="auto">Automático</button>
+      <button type="button" class="pill" data-layout="horizontal">Horizontal</button>
+      <button type="button" class="pill" data-layout="vertical">Vertical</button>
+      <button type="button" class="pill" data-layout="compacto">Compacto (2 colunas)</button>
+    </div>
+    <p style="font-size:12.5px;color:#666">Automático escolhe o modelo oficial (Anexo XVII) cuja proporção fica mais próxima da do painel. Os três modelos são oficiais; troque se o espaço na arte pedir outro.</p>
+
+    <h2 style="margin-top:22px">4 · Texto da lupa</h2>
+    <div class="pills" id="modosTexto">
+      <button type="button" class="pill on" data-modo="curvas">Em curvas (recomendado)</button>
+      <button type="button" class="pill" data-modo="texto">Editável (Arial Narrow)</button>
+    </div>
+    <p style="font-size:12.5px;color:#666">Em curvas, as letras já saem desenhadas e a lupa fica idêntica em qualquer PC, sem depender da fonte instalada — é o ideal pra gravar o clichê. Editável sai como texto em Arial Narrow, pra corrigir a palavra no CorelDRAW se precisar.</p>
+  </section>
+
+  <section class="card">
+    <h2>Prévia da lupa</h2>
+    <div class="prev" id="previa"></div>
+    <table style="margin-top:14px">
+      <tr><td>Tamanho da lupa</td><td id="r-tamanho">—</td></tr>
+      <tr><td>Área da lupa</td><td id="r-area">—</td></tr>
+      <tr><td>Ocupação do painel</td><td id="r-ocupacao">—</td></tr>
+      <tr><td>Fonte (Arial Narrow negrito)</td><td id="r-fonte">—</td></tr>
+      <tr><td>Modelo</td><td id="r-modelo">—</td></tr>
+    </table>
+    <div class="aviso oculto" id="aviso"></div>
+    <div class="botoes">
+      <button type="button" class="grande" id="baixar">⬇ Baixar SVG para o CorelDRAW</button>
+      <button type="button" class="secundario" id="baixarPng">Baixar PNG para conferência</button>
+      <button type="button" class="secundario" id="copiar">Copiar código SVG</button>
+    </div>
+    <p style="font-size:12.5px;color:#666">O SVG sai em milímetros reais (<code>width="…mm"</code>). No CorelDRAW: <b>Arquivo → Importar</b>, mantenha a unidade em mm e confira o tamanho na barra de propriedades antes de gravar o clichê.</p>
+  </section>
+
+  <section class="card largura-total">
+    <h2>Limites de alto teor (Anexo XV da IN 75/2020)</h2>
+    <table class="tabela-limites">
+      <tr><th>Alto conteúdo de</th><th>Alimentos sólidos e semissólidos</th><th>Alimentos líquidos</th></tr>
+      <tr><td>Açúcar adicionado</td><td>15 g ou mais por 100 g</td><td>7,5 g ou mais por 100 ml</td></tr>
+      <tr><td>Gordura saturada</td><td>6 g ou mais por 100 g</td><td>3 g ou mais por 100 ml</td></tr>
+      <tr><td>Sódio</td><td>600 mg ou mais por 100 g</td><td>300 mg ou mais por 100 ml</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:#666">Percentual de ocupação e fonte seguem o Anexo XVIII: 35–100 cm² → 3,5% / 5,25% / 7% e fonte máx. 9 pt; &gt; 100 cm² → 2% / 3% / 4% e fonte de 9 a 15 pt. Abaixo de 35 cm² o FOP é opcional. Valide o enquadramento com o responsável técnico antes de gravar o clichê.</p>
+  </section>
+</main>
+
+<footer>
+  <p>FOPDesign-PC · Uso offline: basta abrir este <code>index.html</code> no navegador — não precisa instalar nada e nenhum dado sai do PC. O desenho segue as proporções do Anexo XVIII (módulo 8Y × 3Y, borda 1Z, margem 2Z, distância entre blocos 2Z, lupa Ø 1,7Y a 30°). No modo “em curvas”, as letras usam os contornos da Liberation Sans Narrow negrito, de métrica idêntica à Arial Narrow (licença SIL OFL); no modo “editável”, o texto sai em Arial Narrow negrito — se essa fonte não estiver instalada no PC, o CorelDRAW pode substituí-la, então confira a fonte antes de fechar a arte.</p>
+  <p>Este aplicativo não substitui a conferência da arte com a tabela nutricional e o responsável técnico. Base: RDC nº 429/2020 e IN nº 75/2020 (ANVISA).</p>
+</footer>
+
+<script src="lupa.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var layout = 'auto';
+  var modoTexto = 'curvas';
+  var atual = null;
+
+  function fmtBR(n, casas) { return n.toFixed(casas === undefined ? 2 : casas).replace('.', ','); }
+
+  function atualizar() {
+    var largura = parseFloat($('largura').value);
+    var altura = parseFloat($('altura').value);
+    var nutrientes = [];
+    ['acucar', 'gordura', 'sodio'].forEach(function (id) {
+      var ck = $('ck-' + id);
+      var rot = document.querySelector('.nutriente[data-id="' + id + '"]');
+      if (ck.checked) { nutrientes.push(id); rot.classList.add('on'); } else { rot.classList.remove('on'); }
+    });
+    var aviso = $('aviso');
+    try {
+      if (!(largura > 0) || !(altura > 0)) throw new Error('Informe largura e altura do painel principal.');
+      if (!nutrientes.length) throw new Error('Escolha ao menos um nutriente com alto teor.');
+      atual = FopDesignPC.calcular({ larguraCm: largura, alturaCm: altura, nutrientes: nutrientes, layout: layout, modoTexto: modoTexto });
+      $('areaPainel').textContent = fmtBR(atual.areaPainelCm2) + ' cm²';
+      $('faixa').textContent = atual.faixa + ' · ' + fmtBR(atual.percentual * 100) + '% de ocupação';
+      $('previa').innerHTML = atual.svg;
+      $('r-tamanho').textContent = fmtBR(atual.larguraMm, 1) + ' × ' + fmtBR(atual.alturaMm, 1) + ' mm';
+      $('r-area').textContent = fmtBR(atual.areaLupaCm2) + ' cm²';
+      $('r-ocupacao').textContent = fmtBR(atual.ocupacaoReal * 100) + '%';
+      $('r-fonte').textContent = fmtBR(atual.fontePt, 1) + ' pt';
+      $('r-modelo').textContent = { horizontal: 'Horizontal', vertical: 'Vertical', compacto: 'Compacto (2 colunas)' }[atual.layout] + (atual.layoutPedido === 'auto' ? ' (automático)' : '');
+      var msgs = [];
+      if (atual.opcional) msgs.push('Área do painel menor que 35 cm²: a rotulagem nutricional frontal é opcional. A lupa foi gerada com a regra da faixa de 35–100 cm², para referência.');
+      if (atual.ajuste) msgs.push(atual.ajuste);
+      if (msgs.length) { aviso.textContent = msgs.join(' '); aviso.classList.remove('oculto'); }
+      else aviso.classList.add('oculto');
+      $('baixar').disabled = false; $('baixarPng').disabled = false; $('copiar').disabled = false;
+    } catch (e) {
+      atual = null;
+      $('areaPainel').textContent = (largura > 0 && altura > 0) ? fmtBR(largura * altura) + ' cm²' : '—';
+      $('faixa').textContent = '—';
+      $('previa').innerHTML = '<p style="color:#666">' + e.message + '</p>';
+      ['r-tamanho', 'r-area', 'r-ocupacao', 'r-fonte', 'r-modelo'].forEach(function (id) { $(id).textContent = '—'; });
+      aviso.classList.add('oculto');
+      $('baixar').disabled = true; $('baixarPng').disabled = true; $('copiar').disabled = true;
+    }
+  }
+
+  function baixar(nome, conteudo, tipo) {
+    var blob = new Blob([conteudo], { type: tipo });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  $('baixar').addEventListener('click', function () { if (atual) baixar(atual.nomeArquivo, atual.svg, 'image/svg+xml'); });
+  $('copiar').addEventListener('click', async function () {
+    if (!atual) return;
+    try { await navigator.clipboard.writeText(atual.svg); $('copiar').textContent = 'Código SVG copiado ✓'; setTimeout(function () { $('copiar').textContent = 'Copiar código SVG'; }, 2000); }
+    catch (e) { alert('Não consegui copiar automaticamente. Use o botão Baixar SVG.'); }
+  });
+  $('baixarPng').addEventListener('click', function () {
+    if (!atual) return;
+    var img = new Image();
+    var svgBlob = new Blob([atual.svg], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(svgBlob);
+    img.onload = function () {
+      var escala = 300 / 25.4; // 300 dpi
+      var c = document.createElement('canvas');
+      c.width = Math.round(atual.larguraMm * escala); c.height = Math.round(atual.alturaMm * escala);
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = atual.nomeArquivo.replace('.svg', '_300dpi.png');
+        document.body.appendChild(a); a.click(); a.remove();
+      }, 'image/png');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert('Não consegui gerar o PNG neste navegador. Use o SVG.'); };
+    img.src = url;
+  });
+
+  document.querySelectorAll('#modosTexto .pill').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#modosTexto .pill').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); modoTexto = b.dataset.modo; atualizar();
+    });
+  });
+  document.querySelectorAll('#layouts .pill').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#layouts .pill').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); layout = b.dataset.layout; atualizar();
+    });
+  });
+  ['largura', 'altura', 'ck-acucar', 'ck-gordura', 'ck-sodio'].forEach(function (id) {
+    $(id).addEventListener('input', atualizar);
+    $(id).addEventListener('change', atualizar);
+  });
+  atualizar();
+})();
+</script>
+</body>
+</html>
